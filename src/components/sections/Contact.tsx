@@ -22,6 +22,17 @@ export function Contact() {
     const [errors, setErrors] = React.useState<Record<string, string>>({})
     const shouldReduceMotion = useReducedMotion()
 
+    // Errors are set on submit; keeping them visible while the user is already
+    // fixing the field makes the form feel broken.
+    const clearError = React.useCallback((field: string) => {
+        setErrors((prev) => {
+            if (!prev[field]) return prev
+            const next = { ...prev }
+            delete next[field]
+            return next
+        })
+    }, [])
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         setIsSubmitting(true)
@@ -189,6 +200,7 @@ export function Contact() {
                                                 required
                                                 disabled={isSubmitting}
                                                 autoComplete="name"
+                                                onChange={() => clearError("name")}
                                                 aria-invalid={!!errors.name}
                                                 aria-describedby={errors.name ? "name-error" : undefined}
                                                 className="bg-background border border-border shadow-inner"
@@ -207,6 +219,7 @@ export function Contact() {
                                                 required
                                                 disabled={isSubmitting}
                                                 autoComplete="email"
+                                                onChange={() => clearError("email")}
                                                 aria-invalid={!!errors.email}
                                                 aria-describedby={errors.email ? "email-error" : undefined}
                                                 className="bg-background border border-border shadow-inner"
@@ -224,6 +237,7 @@ export function Contact() {
                                             placeholder="Subject"
                                             disabled={isSubmitting}
                                             autoComplete="off"
+                                            onChange={() => clearError("subject")}
                                             aria-invalid={!!errors.subject}
                                             aria-describedby={errors.subject ? "subject-error" : undefined}
                                             className="bg-background border border-border shadow-inner"
@@ -241,6 +255,7 @@ export function Contact() {
                                             required
                                             disabled={isSubmitting}
                                             autoComplete="off"
+                                            onChange={() => clearError("message")}
                                             aria-invalid={!!errors.message}
                                             aria-describedby={errors.message ? "message-error" : undefined}
                                             className="min-h-[150px] bg-background border border-border shadow-inner resize-none"

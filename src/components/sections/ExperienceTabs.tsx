@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,9 +58,11 @@ export function ExperienceTabs({
                   <div className="flex items-start gap-4">
                     <div className="rounded-xl bg-white p-2 shadow-sm flex items-center justify-center shrink-0 w-12 h-12 border border-black/5 overflow-hidden">
                       {exp.logo ? (
-                        <img
+                        <Image
                           src={exp.logo}
                           alt={`${exp.company} logo`}
+                          width={48}
+                          height={48}
                           className="w-full h-full object-contain"
                         />
                       ) : (

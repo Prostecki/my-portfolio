@@ -6,7 +6,19 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import Image from "next/image"
 import { ArrowRight, MousePointer2 } from "lucide-react"
-import { BackgroundCanvas } from "@/components/visuals/BackgroundCanvas"
+import { useHeavyVisuals } from "@/hooks/useHeavyVisuals"
+import dynamic from "next/dynamic"
+
+// Three.js and its react-three wrappers are ~350 KB gzipped / ~1.8 MB parsed.
+// Statically importing them puts that in the first-load chunk for a purely
+// decorative background, so load it after hydration instead.
+const BackgroundCanvas = dynamic(
+    () =>
+        import("@/components/visuals/BackgroundCanvas").then(
+            (m) => m.BackgroundCanvas,
+        ),
+    { ssr: false },
+)
 
 const EASE_CUSTOM = [0, 0.71, 0.2, 1.01] as const
 
@@ -24,10 +36,14 @@ const scaleIn = (delay: number, initialScale = 0.9) => ({
 
 export function Hero() {
     const shouldReduceMotion = useReducedMotion()
+    // Gating here rather than inside BackgroundCanvas: the dynamic import only
+    // fires when the element renders, so this is what keeps the Three.js chunk
+    // off phones and Save-Data connections entirely.
+    const allowHeavyVisuals = useHeavyVisuals()
 
     return (
         <section id="hero" aria-label="Hero" className="relative min-h-screen flex flex-col items-center justify-center pt-20 px-4 overflow-hidden">
-            <BackgroundCanvas />
+            {allowHeavyVisuals && <BackgroundCanvas />}
             <div className="max-w-4xl w-full text-center space-y-8 relative z-10">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.5 }}

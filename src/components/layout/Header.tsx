@@ -21,12 +21,20 @@ export function Header() {
     const [menuOpen, setMenuOpen] = React.useState(false)
 
     React.useEffect(() => {
+        let frame = 0
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20)
+            if (frame) return
+            frame = requestAnimationFrame(() => {
+                frame = 0
+                setIsScrolled(window.scrollY > 20)
+            })
         }
-        window.addEventListener("scroll", handleScroll)
-        handleScroll()
-        return () => window.removeEventListener("scroll", handleScroll)
+        window.addEventListener("scroll", handleScroll, { passive: true })
+        setIsScrolled(window.scrollY > 20)
+        return () => {
+            if (frame) cancelAnimationFrame(frame)
+            window.removeEventListener("scroll", handleScroll)
+        }
     }, [])
 
     React.useEffect(() => {
@@ -77,6 +85,8 @@ export function Header() {
                             className="md:hidden rounded-full"
                             onClick={() => setMenuOpen((v) => !v)}
                             aria-label={menuOpen ? "Close menu" : "Open menu"}
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-menu"
                         >
                             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                         </Button>
@@ -86,6 +96,11 @@ export function Header() {
 
             {/* Mobile menu overlay */}
             <div
+                id="mobile-menu"
+                data-testid="mobile-menu"
+                // `inert` keeps the closed overlay out of the tab order and the
+                // accessibility tree; opacity alone leaves its links focusable.
+                inert={!menuOpen}
                 className={cn(
                     "fixed inset-0 z-40 md:hidden flex flex-col pt-[73px] transition-all duration-300",
                     menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"

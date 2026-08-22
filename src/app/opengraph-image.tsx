@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { siteConfig } from '@/lib/site-config';
 
-export const alt = 'Mark Taratynov — Fullstack Software Engineer';
+export const alt = `${siteConfig.name} — Fullstack Software Engineer`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -41,10 +42,10 @@ export default function OpenGraphImage() {
               fontSize: '18px',
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: '#a1a1aa',
+              color: '#10b981',
             }}
           >
-            Open to work
+            AI Developer @ Solvigo AI
           </span>
         </div>
         <div
@@ -66,7 +67,7 @@ export default function OpenGraphImage() {
             maxWidth: '900px',
           }}
         >
-          Fullstack Software Engineer · React · TypeScript · Python · GCP ACE
+          AI Developer & Full-Stack Engineer · Solvigo AI · Stockholm
         </div>
         <div
           style={{
@@ -77,7 +78,7 @@ export default function OpenGraphImage() {
             color: '#71717a',
           }}
         >
-          marktaratynov.dev
+          {siteConfig.url.replace(/^https?:\/\//, '')}
         </div>
       </div>
     ),
