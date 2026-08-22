@@ -40,17 +40,43 @@ export function Hero() {
                     className="flex justify-center"
                 >
                     <div className="relative">
-                        <Avatar className="h-32 w-32 md:h-48 md:w-48 border-4 border-background shadow-2xl overflow-hidden">
-                            <Image
-                                src="/avatar.webp"
-                                alt="Mark Taratynov"
-                                width={192}
-                                height={192}
-                                priority
-                                className="aspect-square h-full w-full object-cover"
+                        {/* 360-degree rotating glowing border ring */}
+                        <div className="relative p-[4px] rounded-full overflow-hidden flex items-center justify-center shadow-2xl">
+                            <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: shouldReduceMotion ? 0 : Infinity,
+                                    ease: "linear"
+                                }}
+                                className="absolute inset-[-100%] bg-[conic-gradient(from_0deg,transparent_0_240deg,#3b82f6_300deg,hsl(var(--primary))_360deg)]"
+                                aria-hidden="true"
                             />
-                            <AvatarFallback>MT</AvatarFallback>
-                        </Avatar>
+                            <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{
+                                    duration: 3,
+                                    repeat: shouldReduceMotion ? 0 : Infinity,
+                                    ease: "linear"
+                                }}
+                                className="absolute inset-[-100%] bg-[conic-gradient(from_0deg,transparent_0_240deg,#3b82f6_300deg,hsl(var(--primary))_360deg)] blur-[6px]"
+                                aria-hidden="true"
+                            />
+
+                            <Avatar className="h-32 w-32 md:h-48 md:w-48 overflow-hidden relative z-10 bg-background rounded-full">
+                                <Image
+                                    src="/avatar.webp?v=2"
+                                    alt="Mark Taratynov"
+                                    width={192}
+                                    height={192}
+                                    priority
+                                    unoptimized
+                                    className="aspect-square h-full w-full object-cover grayscale transition-all duration-500 ease-out hover:grayscale-0 hover:scale-105 cursor-pointer"
+                                />
+                                <AvatarFallback>MT</AvatarFallback>
+                            </Avatar>
+                        </div>
+
                         <motion.div
                             animate={{
                                 y: [0, -10, 0],
@@ -60,7 +86,7 @@ export function Hero() {
                                 repeat: shouldReduceMotion ? 0 : Infinity,
                                 ease: "easeInOut"
                             }}
-                            className="absolute -top-4 -right-4 bg-primary text-primary-foreground p-3 rounded-2xl shadow-lg hidden md:block"
+                            className="absolute -top-4 -right-4 bg-primary text-primary-foreground p-3 rounded-2xl shadow-lg hidden md:block z-20"
                         >
                             <MousePointer2 className="h-6 w-6" aria-hidden="true" />
                         </motion.div>
@@ -70,13 +96,13 @@ export function Hero() {
                 <div className="space-y-4">
                     <motion.div
                         {...scaleIn(0.2)}
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-2 border border-primary/20"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-bold uppercase tracking-wider mb-2 border border-emerald-500/20"
                     >
                         <span className="relative flex h-2 w-2" aria-hidden="true">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        Open to work
+                        AI Developer @ Solvigo AI
                     </motion.div>
 
                     <motion.h1
@@ -84,15 +110,15 @@ export function Hero() {
                         className="text-4xl md:text-7xl font-bold tracking-tighter"
                     >
                         I&apos;m <span className="text-primary italic">Mark Taratynov</span>, <br className="hidden md:block" />
-                        Fullstack Software Engineer
+                        AI Developer &amp; Full-Stack Engineer
                     </motion.h1>
 
                     <motion.p
                         {...fadeUp(0.4)}
                         className="text-lg md:text-2xl text-muted-foreground max-w-2xl mx-auto"
                     >
-                        Building engaging web experiences — React/TypeScript frontends, Python/FastAPI backends,
-                        and scalable applications on GCP. AI tools are a natural part of my daily workflow.
+                        Building end-to-end AI applications &amp; fullstack systems — autonomous agents, RAG pipelines,
+                        React/TypeScript frontends, and Python/FastAPI backends deployed on GCP.
                     </motion.p>
                     <motion.p
                         {...fadeUp(0.45)}

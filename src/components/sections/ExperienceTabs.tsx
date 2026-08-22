@@ -55,8 +55,16 @@ export function ExperienceTabs({
               <CardContent className="p-8">
                 <div className="flex flex-col space-y-8">
                   <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-lg bg-primary/10 text-primary">
-                      <Briefcase className="h-6 w-6" aria-hidden="true" />
+                    <div className="rounded-xl bg-white p-2 shadow-sm flex items-center justify-center shrink-0 w-12 h-12 border border-black/5 overflow-hidden">
+                      {exp.logo ? (
+                        <img
+                          src={exp.logo}
+                          alt={`${exp.company} logo`}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <Briefcase className="h-6 w-6 text-slate-800" aria-hidden="true" />
+                      )}
                     </div>
                     <div>
                       <h3 className="text-2xl font-bold">{exp.company}</h3>

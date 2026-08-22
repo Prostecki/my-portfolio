@@ -18,6 +18,7 @@ export interface Role {
 export interface ExperienceEntry {
   company: string;
   location: string;
+  logo?: string;
   roles: Role[];
 }
 
@@ -47,8 +48,44 @@ const calculateDuration = (startDate: string, endDate?: string) => {
 
 export const experiences: ExperienceEntry[] = [
   {
+    company: "Solvigo AI",
+    location: "Stockholm, Sweden",
+    logo: "/solvigo-logo.png",
+    roles: [
+      {
+        title: "AI Developer / Full-Stack Engineer",
+        type: "Full-time",
+        period: "Jun 2026 - Present",
+        duration: calculateDuration("2026-06-01T00:00:00"),
+        location: "Stockholm, Sweden · On-site",
+        bullets: [
+          "Building end-to-end AI applications from technical design to production — creating LLM-based workflows, autonomous AI agents, and RAG pipelines.",
+          "Developing scalable Python (FastAPI) backends and React / Next.js (TypeScript) frontends, integrating with client APIs, databases (PostgreSQL / pgvector), and third-party systems.",
+          "Leveraging LLM APIs (Claude, Gemini) combined with agent frameworks (Google ADK, LangGraph) to automate complex enterprise business processes.",
+          "Taking full ownership of testing, containerization with Docker, and cloud deployment on GCP (Cloud Run, Cloud SQL) with CI/CD automation.",
+          "Collaborating closely with project managers and client teams to turn raw AI concepts into robust, production-ready scalable products.",
+        ],
+        link: { href: "https://solvigo.ai/", label: "solvigo.ai" },
+        skills: [
+          "Python",
+          "FastAPI",
+          "React",
+          "TypeScript",
+          "AI Agents",
+          "RAG",
+          "pgvector",
+          "PostgreSQL",
+          "Docker",
+          "GCP",
+          "Google ADK",
+        ],
+      },
+    ],
+  },
+  {
     company: "Jeskin",
     location: "London, UK",
+    logo: "/jeskin-logo.png",
     roles: [
       {
         title: "Founding Engineer",
@@ -76,6 +113,7 @@ export const experiences: ExperienceEntry[] = [
   {
     company: "Aclarity AB",
     location: "Stockholm, Sweden",
+    logo: "/aclarity-logo.png",
     roles: [
       {
         title: "Software Developer",
