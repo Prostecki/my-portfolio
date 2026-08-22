@@ -14,23 +14,37 @@ interface StarFieldProps {
 }
 
 function StarField(props: StarFieldProps) {
-    const ref = React.useRef<THREE.Points>(null)
+    const nearRef = React.useRef<THREE.Points>(null)
+    const midRef = React.useRef<THREE.Points>(null)
+    const farRef = React.useRef<THREE.Points>(null)
     const { resolvedTheme } = useTheme()
     const isDark = resolvedTheme === "dark"
 
-    const [sphere] = React.useState(() => random.inSphere(new Float32Array(9000), { radius: 1.5 }))
+    // Each layer needs its own buffer — sharing one renders the same stars
+    // twice in the exact same place instead of building depth.
+    const [nearStars] = React.useState(() => random.inSphere(new Float32Array(6000), { radius: 1.5 }))
+    const [midStars] = React.useState(() => random.inSphere(new Float32Array(3000), { radius: 2.0 }))
     const [distantStars] = React.useState(() => random.inSphere(new Float32Array(3000), { radius: 2.5 }))
 
     useFrame((state, delta) => {
-        if (ref.current) {
-            ref.current.rotation.x -= delta / 15
-            ref.current.rotation.y -= delta / 20
+        // Slightly different rates per layer produce the parallax drift.
+        if (nearRef.current) {
+            nearRef.current.rotation.x -= delta / 15
+            nearRef.current.rotation.y -= delta / 20
+        }
+        if (midRef.current) {
+            midRef.current.rotation.x -= delta / 22
+            midRef.current.rotation.y -= delta / 28
+        }
+        if (farRef.current) {
+            farRef.current.rotation.x -= delta / 40
+            farRef.current.rotation.y -= delta / 50
         }
     })
 
     return (
         <group rotation={[0, 0, Math.PI / 4]}>
-            <Points ref={ref} positions={sphere} stride={3} frustumCulled={false} {...props}>
+            <Points ref={nearRef} positions={nearStars} stride={3} frustumCulled={false} {...props}>
                 <PointMaterial
                     transparent
                     color={isDark ? "#8b5cf6" : "#6d28d9"}
@@ -39,7 +53,7 @@ function StarField(props: StarFieldProps) {
                     depthWrite={false}
                 />
             </Points>
-            <Points positions={sphere} stride={3} frustumCulled={false}>
+            <Points ref={midRef} positions={midStars} stride={3} frustumCulled={false}>
                 <PointMaterial
                     transparent
                     color={isDark ? "#3b82f6" : "#2563eb"}
@@ -48,7 +62,7 @@ function StarField(props: StarFieldProps) {
                     depthWrite={false}
                 />
             </Points>
-            <Points positions={distantStars} stride={3} frustumCulled={false}>
+            <Points ref={farRef} positions={distantStars} stride={3} frustumCulled={false}>
                 <PointMaterial
                     transparent
                     color={isDark ? "#ffffff" : "#000000"}
@@ -64,25 +78,39 @@ function StarField(props: StarFieldProps) {
 
 export function BackgroundCanvas() {
     const [mounted, setMounted] = React.useState(false)
+    const [inView, setInView] = React.useState(true)
+    const hostRef = React.useRef<HTMLDivElement>(null)
     const shouldReduceMotion = useReducedMotion()
 
     React.useEffect(() => {
         setMounted(true)
     }, [])
 
-    if (!mounted || shouldReduceMotion) return null
+    // The scene animates continuously, so it must stop consuming GPU and
+    // battery once the hero is scrolled past.
+    React.useEffect(() => {
+        const host = hostRef.current
+        if (!host || typeof IntersectionObserver === "undefined") return
+
+        const observer = new IntersectionObserver(
+            ([entry]) => setInView(entry.isIntersecting),
+            { rootMargin: "200px" },
+        )
+        observer.observe(host)
+        return () => observer.disconnect()
+    }, [mounted])
+
+    if (shouldReduceMotion) return null
 
     return (
-        <div className="absolute inset-0 -z-10 h-full w-full">
-            <Canvas
-                camera={{ position: [0, 0, 1] }}
-                frameloop="always"
-                dpr={[1, 1.5]}
-            >
-                <React.Suspense fallback={null}>
-                    <StarField />
-                </React.Suspense>
-            </Canvas>
+        <div ref={hostRef} className="absolute inset-0 -z-10 h-full w-full">
+            {mounted && inView && (
+                <Canvas camera={{ position: [0, 0, 1] }} dpr={[1, 1.5]}>
+                    <React.Suspense fallback={null}>
+                        <StarField />
+                    </React.Suspense>
+                </Canvas>
+            )}
         </div>
     )
 }

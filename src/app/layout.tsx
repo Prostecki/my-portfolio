@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { siteConfig } from "@/lib/site-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,27 +16,24 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://marktaratynov.dev"),
-  title: "Mark Taratynov | Fullstack Software Engineer",
-  description:
-    "Fullstack Software Engineer in Stockholm. React, TypeScript, Python, and GCP. GCP ACE certified — view projects and get in touch.",
+  metadataBase: new URL(siteConfig.url),
+  title: siteConfig.title,
+  description: siteConfig.description,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Mark Taratynov | Fullstack Software Engineer",
-    description:
-      "Fullstack Software Engineer in Stockholm. React, TypeScript, Python, and GCP. GCP ACE certified.",
+    title: siteConfig.title,
+    description: siteConfig.shortDescription,
     url: "/",
-    siteName: "Mark Taratynov",
+    siteName: siteConfig.name,
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mark Taratynov | Fullstack Software Engineer",
-    description:
-      "Fullstack Software Engineer in Stockholm. React, TypeScript, Python, and GCP. GCP ACE certified.",
+    title: siteConfig.title,
+    description: siteConfig.shortDescription,
   },
   robots: {
     index: true,
