@@ -146,8 +146,8 @@ export const experiences: ExperienceEntry[] = [
       {
         title: "Fullstack Developer",
         type: "Self-employed",
-        period: "2022 - Present",
-        duration: calculateDuration("2022-01-01T00:00:00"),
+        period: "2022 - Jul 2025",
+        duration: calculateDuration("2022-01-01T00:00:00", "2025-07-31T00:00:00"),
         location: "Remote",
         bullets: [
           "Built a full-stack property rental platform (Airbnb-style) — Next.js, Hono/Node.js, PostgreSQL via Supabase, Docker. Full auth flow, booking system, and property management.",
