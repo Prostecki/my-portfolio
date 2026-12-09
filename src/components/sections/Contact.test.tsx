@@ -32,7 +32,7 @@ describe('Contact form error handling', () => {
     const nameError = await screen.findByText(/name must be at least 2 characters/i)
     expect(nameError).toBeInTheDocument()
 
-    await user.type(screen.getByPlaceholderText('Name'), 'Mark')
+    await user.type(screen.getByLabelText('Name'), 'Mark')
 
     await waitFor(() => {
       expect(
@@ -50,7 +50,7 @@ describe('Contact form error handling', () => {
     const emailError = await screen.findByText(/invalid email address/i)
     expect(emailError).toBeInTheDocument()
 
-    await user.type(screen.getByPlaceholderText('Name'), 'Mark')
+    await user.type(screen.getByLabelText('Name'), 'Mark')
 
     await waitFor(() => {
       expect(
@@ -67,10 +67,10 @@ describe('Contact form error handling', () => {
     await submitEmpty(user)
     await screen.findByText(/invalid email address/i)
 
-    await user.type(screen.getByPlaceholderText('Name'), 'Mark')
-    await user.type(screen.getByPlaceholderText('Email'), 'mark@example.com')
+    await user.type(screen.getByLabelText('Name'), 'Mark')
+    await user.type(screen.getByLabelText('Email'), 'mark@example.com')
     await user.type(
-      screen.getByPlaceholderText('Your message...'),
+      screen.getByLabelText('Message'),
       'This is a long enough message body.',
     )
     await user.click(screen.getByRole('button', { name: /send message/i }))
@@ -79,5 +79,26 @@ describe('Contact form error handling', () => {
       expect(global.fetch).toHaveBeenCalledWith('/api/contact', expect.anything())
     })
     expect(screen.queryByText(/invalid email address/i)).not.toBeInTheDocument()
+  })
+})
+
+describe('Contact form success state', () => {
+  it('replaces the form with a confirmation and lets the user send another', async () => {
+    const user = userEvent.setup()
+    render(<Contact />)
+
+    await user.type(screen.getByLabelText('Name'), 'Mark')
+    await user.type(screen.getByLabelText('Email'), 'mark@example.com')
+    await user.type(
+      screen.getByLabelText('Message'),
+      'This is a long enough message body.',
+    )
+    await user.click(screen.getByRole('button', { name: /send message/i }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/message sent/i)
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /send another/i }))
+    expect(screen.getByLabelText('Name')).toHaveValue('')
   })
 })

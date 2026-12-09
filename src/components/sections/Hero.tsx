@@ -118,23 +118,23 @@ export function Hero() {
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        AI Developer @ Solvigo AI
+                        AI Engineer @ Solvigo AI
                     </motion.div>
 
                     <motion.h1
                         {...fadeUp(0.3)}
                         className="text-4xl md:text-7xl font-bold tracking-tighter"
                     >
-                        I&apos;m <span className="text-primary italic">Mark Taratynov</span>, <br className="hidden md:block" />
-                        AI Developer &amp; Full-Stack Engineer
+                        I&apos;m <span className="text-primary italic">Mark Taratynov</span>.<br />
+                        I build AI products that hold up in production.
                     </motion.h1>
 
                     <motion.p
                         {...fadeUp(0.4)}
                         className="text-lg md:text-2xl text-muted-foreground max-w-2xl mx-auto"
                     >
-                        Building end-to-end AI applications &amp; fullstack systems — autonomous agents, RAG pipelines,
-                        React/TypeScript frontends, and Python/FastAPI backends deployed on GCP.
+                        Agents, evals and retrieval on top of solid engineering: databases, multi-tenancy,
+                        performance and cloud.
                     </motion.p>
                     <motion.p
                         {...fadeUp(0.45)}

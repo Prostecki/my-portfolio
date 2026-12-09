@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
-import { Send, Mail, MapPin, Phone, Loader2 } from "lucide-react"
+import { Send, Mail, MapPin, Phone, Loader2, Copy, Check, CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
 import { contactSchema } from "@/lib/contact-schema"
+
+const EMAIL = "mark.taratynov@gmail.com"
 
 type ContactInfoItem = {
     icon: React.ReactNode
@@ -20,6 +22,8 @@ type ContactInfoItem = {
 export function Contact() {
     const [isSubmitting, setIsSubmitting] = React.useState(false)
     const [errors, setErrors] = React.useState<Record<string, string>>({})
+    const [sent, setSent] = React.useState(false)
+    const [copied, setCopied] = React.useState(false)
     const shouldReduceMotion = useReducedMotion()
 
     // Errors are set on submit; keeping them visible while the user is already
@@ -95,7 +99,7 @@ export function Contact() {
             }
 
             toast.success("Message sent! I'll get back to you soon.")
-            ;(e.target as HTMLFormElement).reset()
+            setSent(true)
         } catch (error) {
             toast.error("Failed to send message. Please try again later.")
             console.error("Contact form error:", error)
@@ -104,12 +108,22 @@ export function Contact() {
         }
     }
 
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(EMAIL)
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 2000)
+        } catch {
+            toast.error("Couldn't copy. Please select the address manually.")
+        }
+    }
+
     const contactInfo: ContactInfoItem[] = [
         {
             icon: <Mail className="h-5 w-5" aria-hidden="true" />,
             label: "Email",
-            value: "mark.taratynov@gmail.com",
-            href: "mailto:mark.taratynov@gmail.com",
+            value: EMAIL,
+            href: `mailto:${EMAIL}`,
         },
         {
             icon: <Phone className="h-5 w-5" aria-hidden="true" />,
@@ -125,8 +139,8 @@ export function Contact() {
     ]
 
     return (
-        <section id="contact" aria-labelledby="contact-heading" className="py-24 px-4">
-            <div className="max-w-4xl mx-auto space-y-12">
+        <section id="contact" aria-labelledby="contact-heading" className="py-16 md:py-20 xl:py-24 px-4">
+            <div className="max-w-4xl mx-auto space-y-12 xl:space-y-16">
                 <motion.div
                     initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -139,25 +153,28 @@ export function Contact() {
                     <p className="text-muted-foreground text-lg">Have a project in mind or just want to say hello?</p>
                 </motion.div>
 
-                <div className="grid md:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-[5fr_6fr] gap-8 md:gap-10 xl:gap-14">
                     <motion.div
                         initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -30 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6, delay: 0.2 }}
-                        className="md:col-span-1 space-y-6"
+                        className="min-w-0 space-y-3 md:self-start"
                     >
-                        {contactInfo.map((item, i) => (
-                            <div key={i} className="flex items-center gap-4 group">
-                                <div className="p-3 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                        {contactInfo.map((item) => (
+                            <div
+                                key={item.label}
+                                className="group flex items-center gap-4 rounded-xl border border-border/60 bg-gradient-to-b from-card/70 to-card/20 p-4 shadow-sm shadow-black/5 transition-colors hover:border-primary/40 dark:shadow-black/30"
+                            >
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                                     {item.icon}
                                 </div>
-                                <div>
-                                    <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest">{item.label}</p>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">{item.label}</p>
                                     {item.href ? (
                                         <a
                                             href={item.href}
-                                            className="font-medium text-sm md:text-base hover:text-primary transition-colors"
+                                            className="block truncate font-medium text-sm md:text-base hover:text-primary transition-colors"
                                         >
                                             {item.value}
                                         </a>
@@ -165,6 +182,19 @@ export function Contact() {
                                         <p className="font-medium text-sm md:text-base">{item.value}</p>
                                     )}
                                 </div>
+                                {item.label === "Email" && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        onClick={copyEmail}
+                                        aria-label={copied ? "Email address copied" : "Copy email address"}
+                                    >
+                                        {copied
+                                            ? <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                                            : <Copy className="h-4 w-4" aria-hidden="true" />}
+                                    </Button>
+                                )}
                             </div>
                         ))}
                     </motion.div>
@@ -174,11 +204,23 @@ export function Contact() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6, delay: 0.4 }}
-                        className="md:col-span-2"
+                        className="min-w-0"
                     >
-                        <Card className="border-none shadow-2xl bg-muted/20">
-                            <CardContent className="p-8">
-                                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                        <Card className="border border-border/60 bg-gradient-to-b from-card/70 to-card/20 py-0 shadow-lg shadow-black/5 dark:shadow-black/40">
+                            <CardContent className="p-6 md:p-8">
+                                {sent ? (
+                                    <div role="status" className="flex flex-col items-center gap-4 py-10 text-center">
+                                        <CheckCircle2 className="h-10 w-10 text-emerald-500" aria-hidden="true" />
+                                        <div className="space-y-1">
+                                            <p className="text-xl font-bold">Message sent</p>
+                                            <p className="text-sm text-muted-foreground">Thanks for reaching out. I&apos;ll get back to you soon.</p>
+                                        </div>
+                                        <Button type="button" variant="outline" onClick={() => setSent(false)}>
+                                            Send another
+                                        </Button>
+                                    </div>
+                                ) : (
+                                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                                     {/* Honeypot — hidden from real users, bots fill this */}
                                     <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
                                         <label htmlFor="website">Website</label>
@@ -190,92 +232,97 @@ export function Contact() {
                                             autoComplete="off"
                                         />
                                     </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div className="space-y-2">
-                                            <label htmlFor="name" className="sr-only">Name</label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="space-y-3">
+                                            <label htmlFor="name" className="block text-sm font-medium">Name</label>
                                             <Input
                                                 id="name"
                                                 name="name"
-                                                placeholder="Name"
+                                                placeholder="Your name"
                                                 required
                                                 disabled={isSubmitting}
                                                 autoComplete="name"
                                                 onChange={() => clearError("name")}
                                                 aria-invalid={!!errors.name}
                                                 aria-describedby={errors.name ? "name-error" : undefined}
-                                                className="bg-background border border-border shadow-inner"
+                                                className="h-11 rounded-lg bg-background shadow-sm hover:border-primary/40"
                                             />
                                             {errors.name && (
                                                 <p id="name-error" className="text-sm text-red-500 font-medium">{errors.name}</p>
                                             )}
                                         </div>
-                                        <div className="space-y-2">
-                                            <label htmlFor="email" className="sr-only">Email</label>
+                                        <div className="space-y-3">
+                                            <label htmlFor="email" className="block text-sm font-medium">Email</label>
                                             <Input
                                                 id="email"
                                                 name="email"
                                                 type="email"
-                                                placeholder="Email"
+                                                placeholder="you@example.com"
                                                 required
                                                 disabled={isSubmitting}
                                                 autoComplete="email"
                                                 onChange={() => clearError("email")}
                                                 aria-invalid={!!errors.email}
                                                 aria-describedby={errors.email ? "email-error" : undefined}
-                                                className="bg-background border border-border shadow-inner"
+                                                className="h-11 rounded-lg bg-background shadow-sm hover:border-primary/40"
                                             />
                                             {errors.email && (
                                                 <p id="email-error" className="text-sm text-red-500 font-medium">{errors.email}</p>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <label htmlFor="subject" className="sr-only">Subject</label>
+                                    <div className="space-y-3">
+                                        <label htmlFor="subject" className="block text-sm font-medium">
+                                            Subject <span className="font-normal text-muted-foreground">(optional)</span>
+                                        </label>
                                         <Input
                                             id="subject"
                                             name="subject"
-                                            placeholder="Subject"
+                                            placeholder="What is this about?"
                                             disabled={isSubmitting}
                                             autoComplete="off"
                                             onChange={() => clearError("subject")}
                                             aria-invalid={!!errors.subject}
                                             aria-describedby={errors.subject ? "subject-error" : undefined}
-                                            className="bg-background border border-border shadow-inner"
+                                            className="h-11 rounded-lg bg-background shadow-sm hover:border-primary/40"
                                         />
                                         {errors.subject && (
                                             <p id="subject-error" className="text-sm text-red-500 font-medium">{errors.subject}</p>
                                         )}
                                     </div>
-                                    <div className="space-y-2">
-                                        <label htmlFor="message" className="sr-only">Message</label>
+                                    <div className="space-y-3">
+                                        <label htmlFor="message" className="block text-sm font-medium">Message</label>
                                         <Textarea
                                             id="message"
                                             name="message"
-                                            placeholder="Your message..."
+                                            placeholder="Tell me a bit about your project or idea…"
                                             required
                                             disabled={isSubmitting}
                                             autoComplete="off"
                                             onChange={() => clearError("message")}
                                             aria-invalid={!!errors.message}
                                             aria-describedby={errors.message ? "message-error" : undefined}
-                                            className="min-h-[150px] bg-background border border-border shadow-inner resize-none"
+                                            className="min-h-[150px] rounded-lg bg-background shadow-sm hover:border-primary/40 resize-none"
                                         />
                                         {errors.message && (
                                             <p id="message-error" className="text-sm text-red-500 font-medium">{errors.message}</p>
                                         )}
                                     </div>
-                                    <Button
-                                        type="submit"
-                                        size="xl"
-                                        disabled={isSubmitting}
-                                        className="w-full rounded-full transition-all hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 transform-gpu"
-                                    >
-                                        {isSubmitting
-                                            ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Sending...</>
-                                            : <>Send Message <Send className="ml-2 h-4 w-4" aria-hidden="true" /></>
-                                        }
-                                    </Button>
+                                    <div className="flex sm:justify-end">
+                                        <Button
+                                            type="submit"
+                                            size="lg"
+                                            disabled={isSubmitting}
+                                            className="w-full sm:w-auto rounded-lg px-6 shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                                        >
+                                            {isSubmitting
+                                                ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Sending...</>
+                                                : <>Send Message <Send className="ml-2 h-4 w-4" aria-hidden="true" /></>
+                                            }
+                                        </Button>
+                                    </div>
                                 </form>
+                                )}
                             </CardContent>
                         </Card>
                     </motion.div>

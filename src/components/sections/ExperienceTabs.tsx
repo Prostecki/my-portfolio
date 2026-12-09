@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,73 +12,113 @@ import {
   Briefcase,
   GraduationCap,
   ExternalLink,
+  ChevronDown,
 } from "lucide-react";
 import {
   type ExperienceEntry,
   type EducationEntry,
 } from "./experience-data";
 
-export function ExperienceTabs({
-  experiences,
-  education,
+const PANEL_DURATION = 0.35;
+const PANEL_EASE = [0.4, 0, 0.2, 1] as const;
+
+function ExperienceCard({
+  exp,
+  open,
+  onToggle,
 }: {
-  experiences: ExperienceEntry[];
-  education: EducationEntry[];
+  exp: ExperienceEntry;
+  open: boolean;
+  onToggle: () => void;
 }) {
+  const panelId = useId();
+  const latest = exp.roles[0];
+  const reduceMotion = useReducedMotion();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(open);
+
+  // Opening a card collapses the previous one at the same time, which can push
+  // this card's header above the fixed nav. Bring it back once the motion ends.
+  useEffect(() => {
+    const justOpened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!justOpened) return;
+    const timer = window.setTimeout(
+      () => {
+        const el = cardRef.current;
+        if (el && el.getBoundingClientRect().top < 80) {
+          el.scrollIntoView({
+            behavior: reduceMotion ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+      },
+      reduceMotion ? 0 : PANEL_DURATION * 1000 + 50,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, reduceMotion]);
+
   return (
-    <Tabs defaultValue="work" className="w-full">
-      <div className="flex justify-center md:justify-start mb-12">
-        <TabsList className="bg-muted/50 p-1 h-12 rounded-full border border-muted-foreground/10">
-          <TabsTrigger
-            value="work"
-            className="rounded-full px-8 h-10 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-colors uppercase text-xs font-bold tracking-widest"
+    <Card
+      ref={cardRef}
+      className="scroll-mt-24 border border-muted-foreground/10 bg-card/30 hover:border-primary/30 transition-colors group"
+    >
+      <CardContent className="p-5 md:p-8 xl:p-10">
+        <div className="flex flex-col">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="flex w-full items-start gap-4 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            Work Experience
-          </TabsTrigger>
-          <TabsTrigger
-            value="education"
-            className="rounded-full px-8 h-10 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-colors uppercase text-xs font-bold tracking-widest"
-          >
-            Education
-          </TabsTrigger>
-        </TabsList>
-      </div>
+            <div className="rounded-xl bg-white p-2 shadow-sm flex items-center justify-center shrink-0 w-12 h-12 border border-black/5 overflow-hidden">
+              {exp.logo ? (
+                <Image
+                  src={exp.logo}
+                  alt={`${exp.company} logo`}
+                  width={48}
+                  height={48}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <Briefcase className="h-6 w-6 text-slate-800" aria-hidden="true" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-2xl font-bold">{exp.company}</h3>
+              <p className="text-muted-foreground text-sm flex items-center gap-1 mt-1">
+                <MapPin className="h-3 w-3" aria-hidden="true" /> {exp.location}
+              </p>
+              {!open && latest && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground/90">
+                    {latest.title}
+                  </span>{" "}
+                  · {latest.period} · {latest.duration}
+                </p>
+              )}
+            </div>
+            <ChevronDown
+              className={`mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
 
-      <TabsContent value="work" className="space-y-8">
-        {experiences.map((exp, index) => (
           <motion.div
-            key={exp.company}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
+            id={panelId}
+            initial={false}
+            animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : PANEL_DURATION,
+              ease: PANEL_EASE,
+            }}
+            style={{ overflow: "hidden" }}
+            // Collapsed content stays in the DOM but is unreachable by
+            // keyboard and assistive tech.
+            inert={!open}
           >
-            <Card className="border border-muted-foreground/10 bg-card/30 hover:border-primary/30 transition-colors group">
-              <CardContent className="p-8">
-                <div className="flex flex-col space-y-8">
-                  <div className="flex items-start gap-4">
-                    <div className="rounded-xl bg-white p-2 shadow-sm flex items-center justify-center shrink-0 w-12 h-12 border border-black/5 overflow-hidden">
-                      {exp.logo ? (
-                        <Image
-                          src={exp.logo}
-                          alt={`${exp.company} logo`}
-                          width={48}
-                          height={48}
-                          className="w-full h-full object-contain"
-                        />
-                      ) : (
-                        <Briefcase className="h-6 w-6 text-slate-800" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="text-2xl font-bold">{exp.company}</h3>
-                      <p className="text-muted-foreground text-sm flex items-center gap-1 mt-1">
-                        <MapPin className="h-3 w-3" aria-hidden="true" />{" "}
-                        {exp.location}
-                      </p>
-                    </div>
-                  </div>
-
+            <div className="pt-8">
                   <div className="relative space-y-10 pl-6 md:pl-8">
                     {exp.roles.length > 1 && (
                       <div
@@ -175,9 +216,63 @@ export function ExperienceTabs({
                       </div>
                     ))}
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+            </div>
+          </motion.div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function ExperienceTabs({
+  experiences,
+  education,
+}: {
+  experiences: ExperienceEntry[];
+  education: EducationEntry[];
+}) {
+  // One card open at a time; the most recent role starts expanded.
+  const [openCompany, setOpenCompany] = useState<string | null>(
+    experiences[0]?.company ?? null,
+  );
+
+  return (
+    <Tabs defaultValue="work" className="w-full">
+      <div className="flex justify-center md:justify-start mb-12">
+        <TabsList className="bg-muted/50 p-1 h-12 rounded-full border border-muted-foreground/10">
+          <TabsTrigger
+            value="work"
+            className="rounded-full px-8 h-10 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-colors uppercase text-xs font-bold tracking-widest"
+          >
+            Work Experience
+          </TabsTrigger>
+          <TabsTrigger
+            value="education"
+            className="rounded-full px-8 h-10 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-colors uppercase text-xs font-bold tracking-widest"
+          >
+            Education
+          </TabsTrigger>
+        </TabsList>
+      </div>
+
+      <TabsContent value="work" className="space-y-4 md:space-y-6 xl:space-y-8">
+        {experiences.map((exp, index) => (
+          <motion.div
+            key={exp.company}
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.1 }}
+          >
+            <ExperienceCard
+              exp={exp}
+              open={openCompany === exp.company}
+              onToggle={() =>
+                setOpenCompany((current) =>
+                  current === exp.company ? null : exp.company,
+                )
+              }
+            />
           </motion.div>
         ))}
       </TabsContent>

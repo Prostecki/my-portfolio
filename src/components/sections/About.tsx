@@ -3,16 +3,16 @@ import { MotionReveal } from "@/components/ui/motion-reveal"
 
 const ABOUT_FACTS = [
     { label: "Location", value: "Stockholm, Sweden" },
-    { label: "Current Role", value: "AI Developer / Full-Stack Engineer" },
+    { label: "Current Role", value: "AI Engineer" },
     { label: "Employer", value: "Solvigo AI" },
     { label: "Certification", value: "GCP ACE" },
 ] as const
 
 export function About() {
     return (
-        <section id="about" aria-label="About" className="py-24 px-4 bg-muted/30">
+        <section id="about" aria-label="About" className="py-16 md:py-20 xl:py-24 px-4 bg-muted/30">
             <div className="max-w-4xl mx-auto">
-                <div className="grid md:grid-cols-2 gap-12 items-start">
+                <div className="grid md:grid-cols-2 gap-12 xl:gap-20 items-start">
                     <MotionReveal variant="fadeLeft" delay={0.2} className="space-y-6">
                         <div className="space-y-2">
                             <h2 className="text-3xl md:text-4xl font-bold tracking-tighter">About Me</h2>
@@ -21,14 +21,10 @@ export function About() {
 
                         <div className="space-y-6 text-lg text-muted-foreground leading-relaxed pt-2">
                             <p>
-                                AI Developer &amp; Full-Stack Engineer building end-to-end AI applications — LLM workflows,
-                                autonomous agents, RAG pipelines, React/TypeScript frontends, and Python/FastAPI backends
-                                deployed on GCP.
-                            </p>
-                            <p>
-                                I&apos;m highly motivated by a growth mindset, always looking for opportunities to learn,
-                                improve, and contribute. My journey started with curiosity — fixing my first PC at age 10
-                                without the internet — and grew through consistent practice.
+                                AI Engineer in Stockholm. I build LLM-powered products end to end: agents, evals and
+                                retrieval, backed by solid engineering — databases, multi-tenancy, performance and cloud
+                                infrastructure. I work directly with clients, in Swedish and English, from first demo to
+                                production.
                             </p>
                             <p role="note" className="border-l-4 border-primary pl-6 py-2 italic font-medium text-foreground">
                                 &quot;Patience and diligent effort are the keys to personal development and progress.&quot;

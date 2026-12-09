@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { siteConfig } from '@/lib/site-config';
 
-export const alt = `${siteConfig.name} — Fullstack Software Engineer`;
+export const alt = `${siteConfig.name} — AI Engineer`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
               color: '#10b981',
             }}
           >
-            AI Developer @ Solvigo AI
+            AI Engineer @ Solvigo AI
           </span>
         </div>
         <div
@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
             maxWidth: '900px',
           }}
         >
-          AI Developer & Full-Stack Engineer · Solvigo AI · Stockholm
+          AI Engineer · Solvigo AI · Stockholm
         </div>
         <div
           style={{

@@ -26,7 +26,7 @@ export function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative overflow-hidden py-24 md:py-28"
+      className="relative overflow-hidden py-16 md:py-20 xl:py-24"
     >
       <motion.div
         initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
