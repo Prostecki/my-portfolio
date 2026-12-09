@@ -5,6 +5,8 @@ import { Experience } from "@/components/sections/Experience"
 import { Skills } from "@/components/sections/Skills"
 import { Projects } from "@/components/sections/Projects"
 import { Contact } from "@/components/sections/Contact"
+import { Github, Linkedin } from "lucide-react"
+import { TelegramIcon } from "@/components/icons/TelegramIcon"
 
 export default function Home() {
   return (
@@ -25,10 +27,10 @@ export default function Home() {
           <p className="text-sm">
             © 2026 Mark Taratynov. Created based on modern web standards.
           </p>
-          <div className="flex gap-8 text-sm font-medium">
-            <a href="https://github.com/Prostecki" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">GitHub</a>
-            <a href="https://www.linkedin.com/in/marktaratynov/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">LinkedIn</a>
-            <a href="https://t.me/marktaratynov" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Telegram</a>
+          <div className="flex items-center gap-6">
+            <a href="https://github.com/Prostecki" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-primary transition-colors"><Github className="h-5 w-5" aria-hidden="true" /></a>
+            <a href="https://www.linkedin.com/in/marktaratynov/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-primary transition-colors"><Linkedin className="h-5 w-5" aria-hidden="true" /></a>
+            <a href="https://t.me/marktaratynov" target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="hover:text-primary transition-colors"><TelegramIcon className="h-5 w-5" /></a>
           </div>
         </div>
       </footer>

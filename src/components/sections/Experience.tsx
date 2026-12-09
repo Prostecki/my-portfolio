@@ -7,7 +7,7 @@ export function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="py-24 px-4 bg-background"
+      className="py-16 md:py-20 xl:py-24 px-4 bg-background"
     >
       <div className="max-w-4xl mx-auto space-y-12">
         <MotionReveal className="text-center md:text-left">

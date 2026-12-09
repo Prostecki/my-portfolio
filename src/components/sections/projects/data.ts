@@ -12,6 +12,24 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "AI Bookstore Agent",
+    description:
+      "RAG bookstore agent over 270k+ titles in BigQuery with Vertex vector search. One chat for discovery, cart, checkout, and orders.",
+    image: "/ai_bookstore_agent.webp",
+    tags: [
+      "Python",
+      "Google ADK",
+      "Vertex AI",
+      "Gemini Embeddings",
+      "BigQuery",
+      "Vector Search",
+      "Next.js",
+      "Terraform",
+    ],
+    link: "",
+    github: "",
+  },
+  {
     title: "Telegram Digest Bot",
     description:
       "Personal Telegram bot: RSS → Gemini (Vertex AI) → categorized digest with audio podcast and markdown export. On-demand via /getnews on Cloud Run with Secret Manager and rate limiting.",
@@ -85,24 +103,6 @@ export const projects: Project[] = [
     tags: ["Next.js", "Hono", "Supabase", "Docker", "TypeScript"],
     link: "",
     github: "https://github.com/Prostecki/bnb-application",
-  },
-  {
-    title: "AI Bookstore Agent",
-    description:
-      "RAG bookstore agent over 270k+ titles in BigQuery with Vertex vector search. One chat for discovery, cart, checkout, and orders.",
-    image: "/ai_bookstore_agent.webp",
-    tags: [
-      "Python",
-      "Google ADK",
-      "Vertex AI",
-      "Gemini Embeddings",
-      "BigQuery",
-      "Vector Search",
-      "Next.js",
-      "Terraform",
-    ],
-    link: "",
-    github: "",
   },
   {
     title: "GCP Event-Driven Image Processing Pipeline",

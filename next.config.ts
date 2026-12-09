@@ -23,10 +23,14 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  // Dev runs on plain http; upgrading breaks assets/HMR in Safari.
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Dev HMR websocket is refused from 127.0.0.1 otherwise, which makes the
+  // client full-reload the page in a loop.
+  allowedDevOrigins: ["127.0.0.1"],
   images: {
     dangerouslyAllowSVG: true,
     // dangerouslyAllowSVG lets a crafted SVG in /public execute script under
